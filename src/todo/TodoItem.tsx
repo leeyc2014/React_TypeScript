@@ -1,91 +1,55 @@
-import TailButton from "../components/TailButton"
+import TailButton from "../components/TailButton";
 import { useState } from "react";
-import { supabase } from "../supabase/client";
+import type { todoDataType } from "./todo";
 
-export default function TodoItem({ todo, getTodos }) {
-  const [isEdit, setIsEdit] = useState(false);
-  const [editText, setEditText] = useState(todo.text);
+interface TodoItemProps {
+    todo:todoDataType, 
+    list:todoDataType[], 
+    setList:(list:todoDataType[]) => void
+}
 
-  const handleToggle = async () => {
-    const { error } = await supabase
-      .from('todos')
-      .update({ completed: !todo.completed })
-      .eq('id', todo.id);
-    if (error) {
-      console.error('Error toggling todo:', error);
-    } else {
-      getTodos();
+export default function TodoItem({ todo, list, setList } : TodoItemProps) {
+    const [isEdit, setIsEdit] = useState(false);
+    const [editText, setEditText] = useState(todo.text);
+
+    const handleChange = () => {
+        setList(list.map(item => item.id == todo.id ? { ...item, completed: !todo.completed } : item));
+    };
+
+    const handleSave = () => {
+        setList(list.map(item => item.id == todo.id ? { ...item, text: editText } : item));
+        setIsEdit(false);
+    };
+
+    const handleCancel = () => {
+        setEditText(todo.text);
+        setIsEdit(false);
     }
-  }
 
-  const handleSave = async () => {
-    const { error } = await supabase
-      .from('todos')
-      .update({ text: editText })
-      .eq('id', todo.id);
-    if (error) {
-      console.error('Error toggling todo:', error);
-    } else {
-      getTodos();
-      setIsEdit(false);
+    const handleDelete = () => {
+        setList(list.filter(item => item.id != todo.id));
     }
-  }
-
-  const handleCancel = () => {
-    setIsEdit(false);
-    setEditText(todo.text);
-  }
-
-  const handleDelete = async () => {
-    const { error } = await supabase
-      .from('todos')
-      .delete()
-      .eq('id', todo.id);
-    if (error) {
-      console.error('Error deleting todo:', error);
-    } else {
-      getTodos();
-    }
-  }
-
-  return (
-    <div className="w-full max-w-3xl flex justify-center items-center 
-                    my-4">
-      <input type="checkbox"
-        className="w-5 h-5 cursor-pointer"
-        checked={todo.completed}
-        onChange={handleToggle} />
-
-      {isEdit ? <input type="text"
-        value={editText}
-        onChange={(e) => setEditText(e.target.value)}
-        className="flex-1 p-2 mx-2 border border-gray-200
-                        rounded-sm
-                        focus:outline-none focus:ring-2 focus:ring-blue-600"
-      />
-        : <span className={`flex-1 p-2 ${todo.completed ? "line-through" : ""}`}>
-          {todo.text}
-        </span>
-      }
-      {
-        isEdit ? <>
-          <TailButton color="lime"
-            caption="저장"
-            onHandle={handleSave} />
-          <TailButton color="orange"
-            caption="취소"
-            onHandle={handleCancel} />
-        </>
-          : <>
-            <TailButton color="lime"
-              caption="수정"
-              onHandle={() => setIsEdit(true)} />
-            <TailButton color="orange"
-              caption="삭제"
-              onHandle={handleDelete} />
-          </>
-      }
-
-    </div>
-  )
+    return (
+        <div className="flex flex-col gap-5 w-full">
+            <div className="flex items-center">
+                <label className="flex items-center gap-5 w-7/10 h-full">
+                    <input type="checkbox" checked={todo.completed} onChange={handleChange} className="w-6 h-6" />
+                    {isEdit ? <input type="text" value={editText} onChange={(e) => setEditText(e.target.value)} className="w-full h-full border border-gray-300 rounded-s bg-white text-start" /> : <span>{todo.text}</span>}
+                </label>
+                <div className="ml-auto flex gap-5">
+                    {
+                        isEdit ? 
+                        <>
+                            <TailButton color="lime" caption="저장" onHandle={handleSave} />
+                            <TailButton color="orange" caption="취소" onHandle={handleCancel} />
+                        </> : 
+                        <>
+                            <TailButton color="lime" caption="수정" onHandle={() => setIsEdit(true)} />
+                            <TailButton color="orange" caption="삭제" onHandle={handleDelete} />
+                        </>
+                    }
+                </div>
+            </div>
+        </div>
+    )
 }

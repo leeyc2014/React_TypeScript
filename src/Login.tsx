@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabase/client';
 import { useAtom} from 'jotai';
-import { isLoginAtom } from './atoms/atoms'; 
+import { isLoginAtom } from './atoms/atoms';
+import type { Session, User } from '@supabase/supabase-js'; 
 
 function Login() {
   // session 상태를 저장하는 state
-  const [session, setSession] = useState(null);
+  const [session, setSession] = useState<Session | null>(null);
   // user 정보를 저장하는 state
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
 
   //로그인 상태 atom 저장
   const [isLogin, setIsLogin] = useAtom(isLoginAtom) ;
@@ -61,7 +62,7 @@ function Login() {
         <h1 className="text-2xl font-bold mb-4">로그인</h1>
         <button
           onClick={signInWithGithub} // 버튼 클릭 시 GitHub으로 로그인 함수 호출
-          className="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-700"
+          className="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-700 cursor-pointer"
         >
           GitHub으로 로그인
         </button>

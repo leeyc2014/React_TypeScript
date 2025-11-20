@@ -1,45 +1,36 @@
-import TailButton from "../components/TailButton"
+import TailButton from "../components/TailButton";
 import { useRef } from "react";
-import { supabase } from "../supabase/client";
+import type { todoDataType } from "./todo";
 
-export default function TodoInput({ getTodos }) {
-  const inRef = useRef();
+interface TodoInputProps {
+    list: todoDataType[],
+    setList: (newItem: todoDataType[]) => void
+}
 
-  const handleAdd = async () => {
-    if (inRef.current.value == "") {
-      alert("값을 입력해 주세요.");
-      inRef.current.focus();
-      return
-    }
+export default function TodoInput({ list, setList }: TodoInputProps) {
+    // const setTodos = useSetAtom(todosAtom);
+    const inRef = useRef<HTMLInputElement>(null);
 
-    const { data, error } = await supabase
-      .from('todos')
-      .insert([
-        { text: inRef.current.value, completed: false },
-      ]);
-    if (error) {
-      console.error('Error adding todo:', error);
-    } else {
-      getTodos();
-      inRef.current.value = "";
-      inRef.current.focus();
-    }
-  }
+    const handleClick = () => {
+        if (inRef.current?.value == "") {
+            alert("할일을 입력하세요")
+            inRef.current?.focus();
+            return;
+        }
+        const newList : todoDataType = {
+            id: Date.now(), text: inRef.current?.value, completed: false
+        }
+        setList([newList, ...list]);
+        if (inRef.current) {
+            inRef.current.value = "";
+            inRef.current?.focus();
+        }
+    };
 
- 
-
-return (
-  <div className="w-full max-w-3xl flex justify-center items-center 
-                    my-4">
-    <input type="text"
-      ref={inRef}
-      className="flex-1 p-2 border border-gray-200
-                        rounded-sm
-                        focus:outline-none focus:ring-2 focus:ring-blue-600" />
-
-    <TailButton color="blue"
-      caption="추가"
-      onHandle={handleAdd} />
-  </div>
-)
+    return (
+        <div className="w-full h-3/5">
+            <input type="text" name="txt1" ref={inRef} placeholder="새로운 할 일을 입력하세요" className="w-9/10 h-1/2 border border-gray-300 rounded-s bg-white text-start p-5" />
+            <TailButton color="blue" caption="추가" onHandle={() => handleClick()} />
+        </div>
+    )
 }

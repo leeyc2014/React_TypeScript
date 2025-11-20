@@ -1,9 +1,10 @@
 import { useLocation, useNavigate} from "react-router-dom";
 import TailButton from "../components/TailButton";
+import type { FestivalData } from "./festivalData";
 
 export default function FestivalContents() {
   const location = useLocation();
-  const item = location.state.contents;
+  const item : FestivalData = location.state.contents;
   console.log(item)
 
   const navigate = useNavigate();

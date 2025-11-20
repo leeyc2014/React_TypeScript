@@ -1,3 +1,14 @@
+// type BTSItem = {
+//   base : string,
+//   hover : string
+// }
+
+// type BTS = {
+//   blue : BTSItem,
+//   orange : BTSItem,
+//   lime : BTSItem
+// }
+
 const BTStyle = {
   blue : {
     base : "bg-blue-500",
@@ -11,10 +22,20 @@ const BTStyle = {
     base : "bg-lime-500",
     hover : "hover:bg-lime-900",
   }
-}
+} as const;
 
-export default function TailButton({color, caption, onHandle}) {
-  const btstyle = BTStyle[color] ;
+// type BtColor = keyof BTS;
+// type BtColor = 'blue' | 'orange' | 'lime';
+type BtColor = keyof typeof BTStyle;
+
+interface TailButtonProps {
+  color : BtColor,
+  caption : string,
+  onHandle : () => void,
+};
+
+export default function TailButton({color, caption, onHandle} : TailButtonProps) {
+  const btstyle = BTStyle[color];
 
   return (
     <button className={`${btstyle.base} text-white rounded

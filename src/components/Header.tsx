@@ -35,6 +35,12 @@ export default function Header() {
                     할일목록
             </Link>
           </li>
+          <li>
+            <Link to="/test"
+                   className='hover:font-bold hover:bg-blue-50 p-2 rounded-sm hover:text-blue-900'>
+                    테스트_ts
+            </Link>
+          </li>
           </>
           }
         </ul>

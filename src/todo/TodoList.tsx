@@ -1,53 +1,54 @@
 import TodoInput from "./TodoInput"
 import TodoItem from "./TodoItem"
 import { useState, useEffect } from "react"
-import { supabase } from "../supabase/client";
+import type { todoDataType } from "./todo";
 
 export default function TodoList() {
-  const [todos, setTodos] = useState([]);
-  const [completed, setCompleted] = useState(0);
-  const [incompleted, setInCompleted] = useState(0);
+    // const todos = useAtomValue(todosAtom);
+    // const completed = useAtomValue(completedAtom);
+    // const incompleted = useAtomValue(incompletedAtom);
+    const [list, setList] = useState<todoDataType[]>([]);
+    const [completed, setCompleted] = useState(0);
+    const [incompleted, setIncompleted] = useState(0);
 
-  // console.log(todos)
-  const getTodos = async () => {
-    const { data, error } = await supabase
-      .from('todos')
-      .select('*')
-      .order('id', { ascending: false });
-    if (error) {
-      console.error('Error fetching todos:', error);
-    } else {
-      setTodos(data);
-    }
+    const handleSave = (newItem : todoDataType[]) => {
+        setList(newItem);
+        localStorage.setItem("todo", JSON.stringify(newItem));
+    };
 
-  }
+    useEffect(() => {
+        // const newItem = [
+        //     {id:1, text:"리액트 공부", completed:false}, 
+        //     {id:2, text:"HTML 공부", completed:false}
+        // ];
 
-  useEffect(() => {
-    getTodos();
-  }, []);
+        // // 자바스크립트 객체 -> 문자열(JSON.stringify())
+        // localStorage.setItem("todo", JSON.stringify(newItem))
 
-  useEffect(() => {
-    setCompleted(todos.filter(todo => todo.completed).length);
-    setInCompleted(todos.filter(todo => !todo.completed).length)
-  }, [todos]);
+        // 문자열 -> 자바스크립트 객체(JSON.parse())
+        const local = localStorage.getItem("todo");
+        const todos = (local == null) ? [] : JSON.parse(local);
+        setList(todos);
+    }, []);
 
-  return (
-    <div className="w-full flex flex-col justify-start items-center">
-      <h1 className="w-full max-w-3xl text-2xl font-bold text-center mt-10">
-        할일 목록(Supabase Client 라이브러리사용)
-      </h1>
-      <div className="w-full max-w-3xl
-                     p-5 my-2 font-bold
-                     bg-amber-50 border border-amber-300">
-        전체 : {todos.length} 개 |
-        완료 : {completed} 개 |
-        미완료: {incompleted} 개
-      </div>
-      <TodoInput getTodos={getTodos} />
-      {
-        todos.length != 0 && todos.map(todo => <TodoItem key={todo.id} todo={todo}
-          getTodos={getTodos} />)
-      }
-    </div>
-  )
+    useEffect(() => {
+        setCompleted(list.filter(item => item.completed).length)
+        setIncompleted(list.filter(item => !item.completed).length)
+    }, [list]);
+
+    console.log(list)
+    return (
+        <div className="w-full flex flex-col items-center">
+            <h2 className="text-4xl font-bold p-5 text-center">할일목록</h2>
+            <div className="w-7/10 bg-lime-100 p-5">
+                전체 : {list.length}개 | 완료 : {completed}개 | 미완료 : {incompleted}개
+            </div>
+            <div className="p-5 flex flex-row items-center justify-center w-7/10">
+                <TodoInput list={list} setList={handleSave} />
+            </div>
+            <div className="gap-5 p-5 w-7/10 flex flex-col justify-start">
+                {list.map(item => <TodoItem key={item.id} todo={item} list={list} setList={handleSave}/>)}
+            </div>
+        </div>
+    )
 }

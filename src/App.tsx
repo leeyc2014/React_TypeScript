@@ -14,7 +14,7 @@ function App() {
     <BrowserRouter>
       <div className='w-full h-screen flex flex-col overflow-y-hidden'>
         <Header />
-        <main className='container mx-auto flex flex-col flex-grow overflow-y-auto'>
+        <main className='container mx-auto flex flex-col grow overflow-y-auto'>
           <Routes>
             <Route path='/' element={<Login />} />
             <Route path='/lotto' element={<Lotto />} />
